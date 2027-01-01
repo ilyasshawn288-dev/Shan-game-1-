@@ -1,0 +1,31 @@
+name: Build EXE
+on: [push]
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: 18
+
+      - name: Create App Files
+        shell: pwsh
+        run: |
+          '{ "name": "game", "version": "1.0.0", "main": "main.js", "scripts": { "build": "electron-packager . BahadarKot --platform=win32 --arch=x64 --out=release --overwrite" } }' | Out-File package.json -Encoding utf8
+          '{ const { app, BrowserWindow } = require("electron"); function createWindow() { const win = new BrowserWindow({ width: 1200, height: 800 }); win.loadFile("Bahadar-Kot-Nights-Realistic-Vice-Edition.html"); } app.whenReady().then(createWindow); }' | Out-File main.js -Encoding utf8
+
+      - name: Install dependencies
+        run: npm install electron electron-packager --save-dev
+
+      - name: Build EXE
+        run: npm run build
+
+      - name: Upload EXE
+        uses: actions/upload-artifact@v3
+        with:
+          name: BahadarKot-EXE
+          path: release/BahadarKot-win32-x64/
